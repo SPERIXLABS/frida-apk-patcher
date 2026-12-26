@@ -91,7 +91,12 @@ def inspect_apk(apk_path: str | pathlib.Path) -> ApkInspection:
     if not p.is_file():
         raise FileNotFoundError(f"APK not found: {p}")
 
-    with zipfile.ZipFile(p, "r") as zf:
+    try:
+        zf_ctx = zipfile.ZipFile(p, "r")
+    except zipfile.BadZipFile as exc:
+        raise ValueError(f"Invalid or corrupted APK archive: {p}") from exc
+
+    with zf_ctx as zf:
         names = zf.namelist()
         abis: set[str] = set()
         has_libapp = False
