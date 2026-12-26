@@ -1363,7 +1363,20 @@ def main():
         default="",
         help="(optional) output path; default <orig-name>-appmon.apk in cwd",
     )
-    parser.add_argument("-v", action="version", version="APK Builder v0.2 (zip-surgery manifest patching)")
+    parser.add_argument(
+        "--inspect",
+        action="store_true",
+        dest="inspect_only",
+        help="inspect APK for Flutter Dart AOT (libapp.so), React Native Hermes (.hbc), "
+        "Android Network Security Config, and TLS pinning signals without modifying the APK",
+    )
+    parser.add_argument(
+        "--inspect-json",
+        action="store_true",
+        dest="inspect_json",
+        help="emit --inspect output as JSON",
+    )
+    parser.add_argument("-v", action="version", version="APK Builder v0.3 (zip-surgery + Flutter/Hermes inspector)")
 
     if len(sys.argv) == 1:
         parser.print_help()
@@ -1374,6 +1387,16 @@ def main():
     if not os.path.isfile(apk_path):
         print("[E] File doesn't exist: %s\n[*] Quitting!" % apk_path)
         sys.exit(1)
+
+    if results.inspect_only or results.inspect_json:
+        from apk_inspector import format_inspection_json, format_inspection_text, inspect_apk
+
+        info = inspect_apk(apk_path)
+        if results.inspect_json:
+            print(format_inspection_json(info))
+        else:
+            print(format_inspection_text(info))
+        return
 
     if results.out_path:
         out_path = os.path.normpath(os.path.expanduser(results.out_path))

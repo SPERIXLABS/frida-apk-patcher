@@ -12,6 +12,7 @@ It works in two stages:
 
 ## Features
 
+- **Flutter / Hermes / NSC pre-flight inspector (`--inspect`, `--inspect-json`):** Detects Dart AOT (`libflutter.so` / `libapp.so`), React Native Hermes bytecode (`.hbc` header + version / `libhermes.so`), native ABIs, existing `network_security_config.xml`, and TLS pinning indicators (`OkHttp CertificatePinner`, `BoringSSL`, `Cronet`, `TrustKit`), recommending the matching patching mode and starter Frida hook in `hooks/`
 - Adds `INTERNET` permission (when missing), `debuggable`, `usesCleartextTraffic="true"` and a debug `network_security_config.xml`
 - Zip-surgery patching that never decodes the APK (default safe path)
 - Optional Frida-gadget injection via apktool with automatic fallback
@@ -45,13 +46,28 @@ bash getlibs.sh 16.1.3
 
 Version alignment matters: AppMon's scripts use the frida-js bridges bundled in the frida 16.x client runtime (frida 17 removed them — the client is pinned to `frida==16.x` in appmon's requirements.txt), so keep the gadget on the same 16.x line. The bench emulator's frida-server may be newer; that only affects server-side attach, not the embedded gadget.
 
-### Step 3: Run the Tool
+### Step 3: Inspect or Patch the APK
+
+Pre-flight runtime & pinning inspection (no `apktool` required, zero modifications to the APK):
+
+```bash
+python apk_builder.py --apk /path/to/your.apk --inspect
+python apk_builder.py --apk /path/to/your.apk --inspect-json
+```
+
+Starter Frida unpinning hooks included under `hooks/`:
+- `hooks/flutter_boringssl_unpin.js` — Flutter / Dart AOT (`libflutter.so`)
+- `hooks/hermes_okhttp_unpin.js` — React Native / Hermes (`OkHttp3` + `Conscrypt`)
+- `hooks/android_generic_unpin.js` — Native Android (`TrustManagerImpl` + `OkHttp3`)
+
+Patch & sign the APK:
 
 ```bash
 python apk_builder.py --apk /path/to/your.apk [--manifest-only] [--out /path/to/out.apk]
 ```
 
-- `--apk`: path to the APK to patch.
+- `--apk`: path to the APK to patch or inspect.
+- `--inspect` / `--inspect-json`: inspect framework runtime (Flutter/Hermes/Native), ABIs, NSC presence, pinning signals, and recommended hook profile.
 - `--manifest-only`: skip the frida-gadget injection entirely (no apktool round-trip); just the manifest/NSC patch + align + sign.
 - `--out`: output path (default `<apk>-appmon.apk` next to the input).
 - `-v`: version banner.
