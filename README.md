@@ -1,3 +1,10 @@
+<p align="left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/SPERIXLABS/.github/main/assets/sperixlabs-lockup-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/SPERIXLABS/.github/main/assets/sperixlabs-lockup-light.svg">
+    <img alt="SPERIXLABS LTD" src="https://raw.githubusercontent.com/SPERIXLABS/.github/main/assets/sperixlabs-lockup-light.svg" height="36">
+  </picture>
+</p>
 
 # APK Patcher for Frida Instrumentation
 
@@ -74,7 +81,7 @@ python apk_builder.py --apk /path/to/your.apk [--manifest-only] [--out /path/to/
 
 ### Output Files:
 
-- The patched APK is aligned and signed with the bundled `appmon.keystore` (pass:appmon).
+- The patched APK is aligned and signed with the bundled public debug-only signing key `appmon.keystore` (`pass:appmon`). Do not use this key for production or app-store releases.
 
 
 ## Using the patched app
@@ -97,6 +104,12 @@ frida Gadget -l [frida_script] -D [device_name]
 - **Zipalign Issues**: Ensure `zipalign` is correctly installed and available in your PATH environment variable. If you're using Android SDK, this tool is located in the `build-tools` directory.
 
 
+## Running Tests
+
+```bash
+pytest
+```
+
 ## Contributing
 
 Feel free to open issues or submit pull requests if you find any bugs or want to contribute to improving this tool. Your contributions are welcome!
@@ -107,3 +120,8 @@ Feel free to open issues or submit pull requests if you find any bugs or want to
 
 - [Nishant Das Patnaik](https://github.com/dpnishant)
 - [Jay Lux Ferro](https://github.com/jayluxferro)
+
+## License
+
+Licensed under the **Apache License, Version 2.0** (see [`LICENSE`](LICENSE)).
+Original upstream work by **Nishant Das Patnaik**; maintained and extended by **Jay Lux Ferro** / **SPERIXLABS LTD**.

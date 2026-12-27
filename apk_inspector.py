@@ -74,7 +74,7 @@ def _scan_dex_pinning_markers(zf: zipfile.ZipFile, names: list[str]) -> list[str
     }
     found: set[str] = set()
     dex_files = [n for n in names if n.startswith("classes") and n.endswith(".dex")]
-    for dex in dex_files[:6]:
+    for dex in dex_files:
         try:
             data = zf.read(dex)
         except Exception:
